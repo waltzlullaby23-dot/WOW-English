@@ -685,7 +685,7 @@ def parse_vtt(text):
         txt=clean(' '.join(x for x in ls if x!=cue and not x.isdigit()))
         if txt:out.append({'start':ts(a),'end':ts(z),'en':txt})
     return out
-clients=[['web_embedded','web'],['ios'],['android'],['mweb']]
+clients=[['web_embedded'],['web'],['mweb'],['ios'],['android']]
 en=[];zh=[];chosen=''
 for client in clients:
     opts={'quiet':True,'no_warnings':True,'skip_download':True,'noplaylist':True,
