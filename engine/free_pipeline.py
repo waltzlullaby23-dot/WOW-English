@@ -582,30 +582,37 @@ def ydl_info(video_id):
         return {}
  
 def fetch_english_via_free_transcript_api(video_id: str):
-    # FreeTranscriptAPI expects a YouTube URL, not a bare video id.
+    """Fetch an English transcript from FreeTranscriptAPI; optional key is read from Actions secret."""
     try:
         import requests
         headers={'User-Agent':'SanmuEng/1.0'}
         key=os.environ.get('FREETRANSCRIPT_API_KEY','').strip()
-        if key: headers['Authorization']=f'Bearer {key}'
-        r=requests.get(
-            'https://api.freetranscriptapi.com/v1/transcript',
+        if key:headers['Authorization']=f'Bearer {key}'
+        r=requests.get('https://api.freetranscriptapi.com/v1/transcript',
             params={'video_url':f'https://www.youtube.com/watch?v={video_id}','lang':'en'},
-            headers=headers,timeout=12
-        )
-        if not r.ok:return []
+            headers=headers,timeout=18)
+        if not r.ok:
+            print(f'[transcript-provider] FreeTranscriptAPI {r.status_code} for {video_id}: {r.text[:160]}')
+            return []
         data=r.json() or {}
+        lang=str(data.get('language') or data.get('lang') or '').lower().replace('_','-')
+        if lang and not lang.startswith('en'):
+            print(f'[transcript-provider] Non-English transcript {lang} rejected for {video_id}')
+            return []
         raw=data.get('transcript') or data.get('segments') or []
         rows=[]
         for x in raw:
+            if not isinstance(x,dict):continue
             text=clean_text(x.get('text') or x.get('en') or x.get('caption') or '')
-            start=float(x.get('start') or x.get('offset') or 0)/ (1000 if float(x.get('start') or x.get('offset') or 0)>100000 else 1)
-            dur=float(x.get('duration') or 0)/ (1000 if float(x.get('duration') or 0)>100000 else 1)
+            start_value=float(x.get('start') or x.get('offset') or 0)
+            duration_value=float(x.get('duration') or 0)
+            start=start_value/1000 if start_value>100000 else start_value
+            dur=duration_value/1000 if duration_value>100000 else duration_value
             if text:rows.append({'start':start,'end':start+max(.5,dur),'en':text})
         return normalize_segments(rows)
-    except Exception:
+    except Exception as exc:
+        print(f'[transcript-provider] FreeTranscriptAPI error for {video_id}: {type(exc).__name__}: {str(exc)[:160]}')
         return []
-
 def fetch_english_via_transcript_txt(video_id: str):
     # Independent hosted fallback. It is useful when GitHub runner IPs are blocked by YouTube.
     try:
@@ -735,7 +742,28 @@ print(json.dumps({'en':en,'zh':zh,'client':chosen},ensure_ascii=False))
         return [],[]
 def best_english_transcript(video_id: str, duration: float):
     tried=[]
-    # 1. YouTube player caption tracks, across several player clients.
+    # 1. Dedicated hosted transcript API. The repository already supports
+    # FREETRANSCRIPT_API_KEY; anonymous mode is limited to 20 req/hour/IP.
+    try:
+        rows=fetch_english_via_free_transcript_api(video_id)
+        if rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return None,rows,coverage,'freetranscript-api',[]
+            tried.append('freetranscript:'+reason)
+        else:tried.append('freetranscript:no-transcript')
+    except Exception as exc:tried.append('freetranscript:'+type(exc).__name__)
+
+    # 2. Independent hosted TXT fallback.
+    try:
+        rows=fetch_english_via_transcript_txt(video_id)
+        if rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return None,rows,coverage,'transcript-txt-provider',[]
+            tried.append('transcript-txt:'+reason)
+        else:tried.append('transcript-txt:no-transcript')
+    except Exception as exc:tried.append('transcript-txt:'+type(exc).__name__)
+
+    # 3. Direct YouTube caption tracks (with the current PO token provider installed).
     try:
         en_rows,zh_rows=fetch_youtube_player_captions_bounded(video_id,timeout_s=25)
         if en_rows:
@@ -745,7 +773,7 @@ def best_english_transcript(video_id: str, duration: float):
         else:tried.append('player:no-en-track')
     except Exception as exc:tried.append('player:'+type(exc).__name__)
 
-    # 2. youtube-transcript-api often has tracks even when player metadata does not.
+    # 4. YouTubeTranscriptAPI.
     try:
         tr,rows=fetch_english_transcript(video_id)
         if rows:
@@ -755,7 +783,7 @@ def best_english_transcript(video_id: str, duration: float):
         else:tried.append('transcript-api:no-track')
     except Exception as exc:tried.append('transcript-api:'+type(exc).__name__)
 
-    # 3. Direct timedtext endpoints.
+    # 5. Direct timedtext endpoints.
     try:
         ok,rows,lang,kind=fetch_english_via_timedtext(video_id)
         if ok and rows:
@@ -765,7 +793,7 @@ def best_english_transcript(video_id: str, duration: float):
         else:tried.append('timedtext:no-track')
     except Exception as exc:tried.append('timedtext:'+type(exc).__name__)
 
-    # 4. yt-dlp subtitle files.
+    # 6. yt-dlp subtitle files.
     try:
         ok,rows=fetch_english_via_ytdlp(f'https://www.youtube.com/watch?v={video_id}')
         if ok and rows:
@@ -775,7 +803,7 @@ def best_english_transcript(video_id: str, duration: float):
         else:tried.append('yt-dlp:no-track')
     except Exception as exc:tried.append('yt-dlp:'+type(exc).__name__)
 
-    # 5. Public transcript mirrors as a final fallback.
+    # 7. Public transcript mirrors.
     try:
         rows=fetch_english_via_public_transcript(video_id)
         if rows:
@@ -942,9 +970,9 @@ def main():
             }))
     # Keep each run bounded: repair only part of the legacy queue, then spend
     # the remaining processing budget on genuinely new videos.
-    run_budget=max(20,min(50,int(CONFIG.get('maxProcess',40))))
+    run_budget=max(10,min(20,int(CONFIG.get('maxProcess',20))))
     CONFIG['workers']=max(1,min(12,int(CONFIG.get('workers',12))))
-    repair_budget=min(len(repair_candidates),min(15,run_budget//3))
+    repair_budget=min(len(repair_candidates),min(10,run_budget//2))
     repair_candidates=repair_candidates[:repair_budget]
 
     new=[];review=[]
