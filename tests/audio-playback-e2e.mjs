@@ -75,7 +75,7 @@ try{
       const a=document.getElementById('sanmu-pron-audio');
       return !!a && a.readyState>=2 && !a.paused && a.currentTime>0.12 &&
         ['playing','ended'].includes(window.__sanmuAudioLast?.status);
-    },{timeout:12000});
+    },null,{timeout:12000});
     const state=await page.evaluate(()=>{
       const a=document.getElementById('sanmu-pron-audio');
       return {status:window.__sanmuAudioLast?.status,url:a.currentSrc||a.src,
