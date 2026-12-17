@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T08:22:04.015Z",
+  "generatedAt": "2026-12-17T12:42:50.808Z",
   "source": "build-time-dictionary-index",
   "words": {
     "helpful": {
@@ -318,7 +318,7 @@
     "an": {
       "word": "an",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "article / determiner",
       "phonetic_uk": "/ˈan/",
       "phonetic_us": "/ˈæn/",
       "audio_uk": "",
@@ -398,7 +398,7 @@
     "or": {
       "word": "or",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "conjunction",
       "phonetic_uk": "/ˈɔː/",
       "phonetic_us": "/ˈɔːɹ/",
       "audio_uk": "",
@@ -473,7 +473,7 @@
     "a": {
       "word": "a",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "article / determiner",
       "phonetic_uk": "/ˈeɪ/",
       "phonetic_us": "/ˈeɪ/",
       "audio_uk": "",
@@ -574,7 +574,7 @@
     "why": {
       "word": "why",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb / pronoun",
       "phonetic_uk": "/wˈaɪ/",
       "phonetic_us": "/wˈaɪ/",
       "audio_uk": "",
@@ -649,7 +649,7 @@
     "are": {
       "word": "are",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "verb (be)",
       "phonetic_uk": "/ˈɑː/",
       "phonetic_us": "/ˈɑːɹ/",
       "audio_uk": "",
@@ -696,7 +696,7 @@
     "than": {
       "word": "than",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "preposition / conjunction",
       "phonetic_uk": "/ðˈɐn/",
       "phonetic_us": "/ðˈɐn/",
       "audio_uk": "",
@@ -743,7 +743,7 @@
     "could": {
       "word": "could",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "modal verb",
       "phonetic_uk": "/kˈʊd/",
       "phonetic_us": "/kˈʊd/",
       "audio_uk": "",
@@ -818,7 +818,7 @@
     "is": {
       "word": "is",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "verb (be)",
       "phonetic_uk": "/ˈɪz/",
       "phonetic_us": "/ˈɪz/",
       "audio_uk": "",
@@ -893,7 +893,7 @@
     "very": {
       "word": "very",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb",
       "phonetic_uk": "/vˈɛɹi/",
       "phonetic_us": "/vˈɛɹi/",
       "audio_uk": "",
@@ -961,7 +961,7 @@
     "can": {
       "word": "can",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "modal verb",
       "phonetic_uk": "/kˈan/",
       "phonetic_us": "/kˈæn/",
       "audio_uk": "",
@@ -1036,7 +1036,7 @@
     "polite": {
       "word": "polite",
       "source": "fallback",
-      "pos": "",
+      "pos": "adjective",
       "phonetic_uk": "/pəlˈaɪt/",
       "phonetic_us": "/pəlˈaɪt/",
       "audio_uk": "",
@@ -1080,7 +1080,7 @@
     "english": {
       "word": "english",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun / adjective",
       "phonetic_uk": "/ˈɪŋɡlɪʃ/",
       "phonetic_us": "/ˈɪŋɡlɪʃ/",
       "audio_uk": "",
@@ -1098,7 +1098,7 @@
     "how": {
       "word": "how",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb",
       "phonetic_uk": "/hˈaʊ/",
       "phonetic_us": "/hˈaʊ/",
       "audio_uk": "",
@@ -1173,7 +1173,7 @@
     "be": {
       "word": "be",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/bˈiː/",
       "phonetic_us": "/bˈiː/",
       "audio_uk": "",
@@ -1248,7 +1248,7 @@
     "ways": {
       "word": "ways",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/wˈeɪz/",
       "phonetic_us": "/wˈeɪz/",
       "audio_uk": "",
@@ -1266,7 +1266,7 @@
     "you": {
       "word": "you",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "pronoun",
       "phonetic_uk": "/jˈuː/",
       "phonetic_us": "/jˈuː/",
       "audio_uk": "",
@@ -1320,7 +1320,7 @@
     "expressing": {
       "word": "expressing",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (-ing form)",
       "phonetic_uk": "/ɛkspɹˈɛsɪŋ/",
       "phonetic_us": "/ɛkspɹˈɛsɪŋ/",
       "audio_uk": "",
@@ -1338,7 +1338,7 @@
     "but": {
       "word": "but",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "conjunction",
       "phonetic_uk": "/bˈʌt/",
       "phonetic_us": "/bˈʌt/",
       "audio_uk": "",
@@ -1413,7 +1413,7 @@
     "depending": {
       "word": "depending",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (-ing form)",
       "phonetic_uk": "/dɪpˈɛndɪŋ/",
       "phonetic_us": "/dɪpˈɛndɪŋ/",
       "audio_uk": "",
@@ -1431,7 +1431,7 @@
     "in": {
       "word": "in",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "preposition",
       "phonetic_uk": "/ˈɪn/",
       "phonetic_us": "/ˈɪn/",
       "audio_uk": "",
@@ -1506,7 +1506,7 @@
     "want": {
       "word": "want",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/wˈɒnt/",
       "phonetic_us": "/wˈɑːnt/",
       "audio_uk": "",
@@ -1524,7 +1524,7 @@
     "there": {
       "word": "there",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb / pronoun",
       "phonetic_uk": "/ðˈeə/",
       "phonetic_us": "/ðˈɛɹ/",
       "audio_uk": "",
@@ -1599,7 +1599,7 @@
     "welcome": {
       "word": "welcome",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb / interjection",
       "phonetic_uk": "/wˈɛlkʌm/",
       "phonetic_us": "/wˈɛlkʌm/",
       "audio_uk": "",
@@ -1669,7 +1669,7 @@
     "of": {
       "word": "of",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "preposition",
       "phonetic_uk": "/ˈɒv/",
       "phonetic_us": "/ˈʌv/",
       "audio_uk": "",
@@ -1737,7 +1737,7 @@
     "bbc": {
       "word": "bbc",
       "source": "fallback",
-      "pos": "",
+      "pos": "proper noun",
       "phonetic_uk": "/bˌiːbˌiːsˈiː/",
       "phonetic_us": "/bˌiːbˌiːsˈiː/",
       "audio_uk": "",
@@ -1755,7 +1755,7 @@
     "learning": {
       "word": "learning",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun / verb (-ing form)",
       "phonetic_uk": "/lˈɜːnɪŋ/",
       "phonetic_us": "/lˈɜːnɪŋ/",
       "audio_uk": "",
@@ -1799,7 +1799,7 @@
     "it": {
       "word": "it",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "pronoun",
       "phonetic_uk": "/ˈɪt/",
       "phonetic_us": "/ˈɪt/",
       "audio_uk": "",
@@ -1874,7 +1874,7 @@
     "talking": {
       "word": "talking",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (-ing form) / noun",
       "phonetic_uk": "/tˈɔːkɪŋ/",
       "phonetic_us": "/tˈɔːkɪŋ/",
       "audio_uk": "",
@@ -1892,7 +1892,7 @@
     "on": {
       "word": "on",
       "source": "datamuse-build",
-      "pos": "dj",
+      "pos": "preposition",
       "phonetic_uk": "/ˈɒn/",
       "phonetic_us": "/ˈɑːn/",
       "audio_uk": "",
@@ -1967,7 +1967,7 @@
     "food": {
       "word": "food",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/fˈuːd/",
       "phonetic_us": "/fˈuːd/",
       "audio_uk": "",
@@ -1985,7 +1985,7 @@
     "to": {
       "word": "to",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "preposition / infinitive marker",
       "phonetic_uk": "/tˈuː/",
       "phonetic_us": "/tˈuː/",
       "audio_uk": "",
@@ -2135,7 +2135,7 @@
     "talk": {
       "word": "talk",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb / noun",
       "phonetic_uk": "/tˈɔːk/",
       "phonetic_us": "/tˈɔːk/",
       "audio_uk": "",
@@ -2153,7 +2153,7 @@
     "from": {
       "word": "from",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "preposition",
       "phonetic_uk": "/fɹˈɒm/",
       "phonetic_us": "/fɹˈʌm/",
       "audio_uk": "",
@@ -2238,7 +2238,7 @@
     "we": {
       "word": "we",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "pronoun",
       "phonetic_uk": "/wˈiː/",
       "phonetic_us": "/wˈiː/",
       "audio_uk": "",
@@ -2297,7 +2297,7 @@
     "eat": {
       "word": "eat",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/ˈiːt/",
       "phonetic_us": "/ˈiːt/",
       "audio_uk": "",
@@ -2367,7 +2367,7 @@
     "about": {
       "word": "about",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "preposition / adverb",
       "phonetic_uk": "/ɐbˈaʊt/",
       "phonetic_us": "/ɐbˈaʊt/",
       "audio_uk": "",
@@ -2442,7 +2442,7 @@
     "particular": {
       "word": "particular",
       "source": "datamuse-build",
-      "pos": "dj",
+      "pos": "adjective",
       "phonetic_uk": "/pətˈɪkjʊlə/",
       "phonetic_us": "/pɚtˈɪkjʊlɚ/",
       "audio_uk": "",
@@ -2517,7 +2517,7 @@
     "voice": {
       "word": "voice",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/vˈɔɪs/",
       "phonetic_us": "/vˈɔɪs/",
       "audio_uk": "",
@@ -2535,7 +2535,7 @@
     "our": {
       "word": "our",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "possessive determiner",
       "phonetic_uk": "/ˈaʊə/",
       "phonetic_us": "/ˈaʊɚ/",
       "audio_uk": "",
@@ -2587,7 +2587,7 @@
     "and": {
       "word": "and",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "conjunction",
       "phonetic_uk": "/ˈand/",
       "phonetic_us": "/ˈænd/",
       "audio_uk": "",
@@ -2662,7 +2662,7 @@
     "changes": {
       "word": "changes",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun / verb",
       "phonetic_uk": "/tʃˈeɪndʒɪz/",
       "phonetic_us": "/tʃˈeɪndʒɪz/",
       "audio_uk": "",
@@ -2680,7 +2680,7 @@
     "focus": {
       "word": "focus",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun / verb",
       "phonetic_uk": "/fˈəʊkəs/",
       "phonetic_us": "/fˈoʊkəs/",
       "audio_uk": "",
@@ -2698,7 +2698,7 @@
     "sentence": {
       "word": "sentence",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/sˈɛntəns/",
       "phonetic_us": "/sˈɛntəns/",
       "audio_uk": "",
@@ -2716,7 +2716,7 @@
     "lots": {
       "word": "lots",
       "source": "fallback",
-      "pos": "",
+      "pos": "determiner / pronoun",
       "phonetic_uk": "/lˈɒts/",
       "phonetic_us": "/lˈɑːts/",
       "audio_uk": "",
@@ -2734,7 +2734,7 @@
     "synonyms": {
       "word": "synonyms",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/sˈɪnənˌɪmz/",
       "phonetic_us": "/sˈɪnənˌɪmz/",
       "audio_uk": "",
@@ -2778,7 +2778,7 @@
     "choose": {
       "word": "choose",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/tʃˈuːz/",
       "phonetic_us": "/tʃˈuːz/",
       "audio_uk": "",
@@ -2822,7 +2822,7 @@
     "often": {
       "word": "often",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb",
       "phonetic_uk": "/ˈɒfən/",
       "phonetic_us": "/ˈɔfən/",
       "audio_uk": "",
@@ -2897,7 +2897,7 @@
     "use": {
       "word": "use",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb / noun",
       "phonetic_uk": "/jˈuːs/",
       "phonetic_us": "/jˈuːs/",
       "audio_uk": "",
@@ -2915,7 +2915,7 @@
     "context": {
       "word": "context",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/kˈɒntɛkst/",
       "phonetic_us": "/kˈɑːntɛkst/",
       "audio_uk": "",
@@ -2933,7 +2933,7 @@
     "the": {
       "word": "the",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "article / determiner",
       "phonetic_uk": "/ðˈə/",
       "phonetic_us": "/ðˈə/",
       "audio_uk": "",
@@ -2973,7 +2973,7 @@
     "choosing": {
       "word": "choosing",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (-ing form) / noun",
       "phonetic_uk": "/tʃˈuːzɪŋ/",
       "phonetic_us": "/tʃˈuːzɪŋ/",
       "audio_uk": "",
@@ -2991,7 +2991,7 @@
     "at": {
       "word": "at",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "preposition",
       "phonetic_uk": "/ˈat/",
       "phonetic_us": "/ˈæt/",
       "audio_uk": "",
@@ -3066,7 +3066,7 @@
     "do": {
       "word": "do",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "verb / auxiliary verb",
       "phonetic_uk": "/dˈuː/",
       "phonetic_us": "/dˈuː/",
       "audio_uk": "",
@@ -3167,7 +3167,7 @@
     "think": {
       "word": "think",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/θˈɪŋk/",
       "phonetic_us": "/θˈɪŋk/",
       "audio_uk": "",
@@ -3185,7 +3185,7 @@
     "one": {
       "word": "one",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "number / determiner / pronoun",
       "phonetic_uk": "/wˈɒn/",
       "phonetic_us": "/wˈʌn/",
       "audio_uk": "",
@@ -3260,7 +3260,7 @@
     "key": {
       "word": "key",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "noun / adjective",
       "phonetic_uk": "/kˈiː/",
       "phonetic_us": "/kˈiː/",
       "audio_uk": "",
@@ -3361,7 +3361,7 @@
     "word": {
       "word": "word",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/wˈɜːd/",
       "phonetic_us": "/wˈɜːd/",
       "audio_uk": "",
@@ -3436,7 +3436,7 @@
     "words": {
       "word": "words",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/wˈɜːdz/",
       "phonetic_us": "/wˈɜːdz/",
       "audio_uk": "",
@@ -3511,7 +3511,7 @@
     "this": {
       "word": "this",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "determiner / pronoun",
       "phonetic_uk": "/ðˈɪs/",
       "phonetic_us": "/ðˈɪs/",
       "audio_uk": "",
@@ -3544,7 +3544,7 @@
     "three": {
       "word": "three",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "number / determiner",
       "phonetic_uk": "/θɹˈiː/",
       "phonetic_us": "/θɹˈiː/",
       "audio_uk": "",
@@ -3619,7 +3619,7 @@
     "sound": {
       "word": "sound",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun / verb / adjective",
       "phonetic_uk": "/sˈaʊnd/",
       "phonetic_us": "/sˈaʊnd/",
       "audio_uk": "",
@@ -3637,7 +3637,7 @@
     "learn": {
       "word": "learn",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/lˈɜːn/",
       "phonetic_us": "/lˈɜːn/",
       "audio_uk": "",
@@ -3655,7 +3655,7 @@
     "pronounce": {
       "word": "pronounce",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/pɹənˈaʊns/",
       "phonetic_us": "/pɹənˈaʊns/",
       "audio_uk": "",
@@ -3673,7 +3673,7 @@
     "properly": {
       "word": "properly",
       "source": "fallback",
-      "pos": "",
+      "pos": "adverb",
       "phonetic_uk": "/pɹˈɒpəli/",
       "phonetic_us": "/pɹˈɑːpɚli/",
       "audio_uk": "",
@@ -3691,7 +3691,7 @@
     "we're": {
       "word": "we're",
       "source": "fallback",
-      "pos": "",
+      "pos": "contraction",
       "phonetic_uk": "/wˈiə/",
       "phonetic_us": "/wˈɪɹ/",
       "audio_uk": "",
@@ -3709,7 +3709,7 @@
     "families": {
       "word": "families",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/fˈamɪliz/",
       "phonetic_us": "/fˈæmɪliz/",
       "audio_uk": "",
@@ -3727,7 +3727,7 @@
     "compare": {
       "word": "compare",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb",
       "phonetic_uk": "/kəmpˈeə/",
       "phonetic_us": "/kəmpˈɛɹ/",
       "audio_uk": "",
@@ -3745,7 +3745,7 @@
     "things": {
       "word": "things",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/θˈɪŋz/",
       "phonetic_us": "/θˈɪŋz/",
       "audio_uk": "",
@@ -3763,7 +3763,7 @@
     "ten": {
       "word": "ten",
       "source": "fallback",
-      "pos": "",
+      "pos": "number / determiner",
       "phonetic_uk": "/tˈɛn/",
       "phonetic_us": "/tˈɛn/",
       "audio_uk": "",
@@ -3807,7 +3807,7 @@
     "london": {
       "word": "london",
       "source": "fallback",
-      "pos": "",
+      "pos": "proper noun",
       "phonetic_uk": "/lˈʌndən/",
       "phonetic_us": "/lˈʌndən/",
       "audio_uk": "",
@@ -3825,7 +3825,7 @@
     "edinburgh": {
       "word": "edinburgh",
       "source": "fallback",
-      "pos": "",
+      "pos": "proper noun",
       "phonetic_uk": "/ˈɛdɪnbʌɹə/",
       "phonetic_us": "/ˈɛdɪnbʌɹə/",
       "audio_uk": "",
@@ -3843,7 +3843,7 @@
     "challenge": {
       "word": "challenge",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun / verb",
       "phonetic_uk": "/tʃˈalɪndʒ/",
       "phonetic_us": "/tʃˈælɪndʒ/",
       "audio_uk": "",
@@ -3861,7 +3861,7 @@
     "have": {
       "word": "have",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb / auxiliary verb",
       "phonetic_uk": "/hˈav/",
       "phonetic_us": "/hˈæv/",
       "audio_uk": "",
@@ -3879,7 +3879,7 @@
     "then": {
       "word": "then",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb / conjunction",
       "phonetic_uk": "/ðˈɛn/",
       "phonetic_us": "/ðˈɛn/",
       "audio_uk": "",
@@ -3954,7 +3954,7 @@
     "used": {
       "word": "used",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (past form) / adjective",
       "phonetic_uk": "/jˈuːzd/",
       "phonetic_us": "/jˈuːzd/",
       "audio_uk": "",
@@ -3998,7 +3998,7 @@
     "app": {
       "word": "app",
       "source": "fallback",
-      "pos": "",
+      "pos": "noun",
       "phonetic_uk": "/ˈap/",
       "phonetic_us": "/ˈæp/",
       "audio_uk": "",
@@ -4016,7 +4016,7 @@
     "looking": {
       "word": "looking",
       "source": "fallback",
-      "pos": "",
+      "pos": "verb (-ing form)",
       "phonetic_uk": "/lˈʊkɪŋ/",
       "phonetic_us": "/lˈʊkɪŋ/",
       "audio_uk": "",
@@ -4060,7 +4060,7 @@
     "between": {
       "word": "between",
       "source": "fallback",
-      "pos": "",
+      "pos": "preposition",
       "phonetic_uk": "/bɪtwˈiːn/",
       "phonetic_us": "/bɪtwˈiːn/",
       "audio_uk": "",
@@ -4078,7 +4078,7 @@
     "sisters": {
       "word": "sisters",
       "source": "fallback",
-      "pos": "",
+      "pos": "plural noun",
       "phonetic_uk": "/sˈɪstəz/",
       "phonetic_us": "/sˈɪstɚz/",
       "audio_uk": "",
@@ -4096,7 +4096,7 @@
     "all": {
       "word": "all",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "determiner / pronoun",
       "phonetic_uk": "/ˈɔːl/",
       "phonetic_us": "/ˈɔːl/",
       "audio_uk": "",
@@ -4171,7 +4171,7 @@
     "start": {
       "word": "start",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "verb / noun",
       "phonetic_uk": "/stˈɑːt/",
       "phonetic_us": "/stˈɑːɹt/",
       "audio_uk": "",
@@ -4246,7 +4246,7 @@
     "with": {
       "word": "with",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "preposition",
       "phonetic_uk": "/wˈɪð/",
       "phonetic_us": "/wˈɪð/",
       "audio_uk": "",
@@ -4279,7 +4279,7 @@
     "ever": {
       "word": "ever",
       "source": "datamuse-build",
-      "pos": "dv",
+      "pos": "adverb",
       "phonetic_uk": "/ˈɛvə/",
       "phonetic_us": "/ˈɛvɚ/",
       "audio_uk": "",
@@ -4340,7 +4340,7 @@
     "th": {
       "word": "th",
       "source": "datamuse-build",
-      "pos": "",
+      "pos": "ordinal suffix",
       "phonetic_uk": "/tˌiːˈeɪtʃ/",
       "phonetic_us": "/tˌiːˈeɪtʃ/",
       "audio_uk": "",
