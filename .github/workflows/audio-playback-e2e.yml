@@ -1,0 +1,38 @@
+name: Browser Audio Playback E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "data/dictionary-index.json"
+      - "data/catalog.json"
+      - "audio/**"
+      - "tests/audio-playback-e2e.mjs"
+      - ".github/workflows/audio-playback-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-audio-e2e
+  cancel-in-progress: true
+
+jobs:
+  browser-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test UK and US audio playback in Chromium
+        run: node tests/audio-playback-e2e.mjs
