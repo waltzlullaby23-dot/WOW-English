@@ -2,7 +2,7 @@
   "queriesPerRun": 12,
   "resultsPerQuery": 30,
   "maxCandidates": 360,
-  "maxProcess": 40,
+  "maxProcess": 20,
   "minSegments": 8,
   "minCoverage": 0.9,
   "minCharsPerMinute": 42,
