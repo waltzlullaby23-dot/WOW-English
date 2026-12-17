@@ -66,3 +66,5 @@ if(bad.length)process.exit(1);
 // Final trigger after workflow validation update.
 
 // Trigger validation after short-word MP3 threshold fix.
+
+// Rebuild and run the full non-silent audio validation suite after dictionary updates.
