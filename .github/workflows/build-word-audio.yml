@@ -7,6 +7,7 @@ on:
       - "data/catalog.json"
       - "data/dictionary-index.json"
       - "engine/build-word-audio.mjs"
+      - "tests/dictionary-audio-assets.mjs"
   schedule:
     - cron: "10 2 * * *"
     - cron: "10 8 * * *"
@@ -61,6 +62,8 @@ jobs:
           console.log('COMPLETE=',Object.keys(d.words||{}).length-bad.length);
           if(bad.length){console.error('BAD_WORDS=',bad.slice(0,30).map(x=>x[0]));process.exit(1);}
           JS
+      - name: Decode and measure every UK/US word audio
+        run: node tests/dictionary-audio-assets.mjs
       - name: Commit generated audio and IPA
         run: |
           git config user.name "sanmu-eng-audio-bot"
