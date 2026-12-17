@@ -63,8 +63,10 @@ try{
 
   const card=await page.locator('.vt-dictionary-card').innerText();
   if(!card.includes('immersion'))throw new Error('Dictionary word card did not render');
+  if(!card.includes('noun'))throw new Error('Part of speech missing from the card');
   if(!card.includes('沉浸'))throw new Error('Traditional Chinese meaning missing from the card');
   if(!card.includes('UK')||!card.includes('US'))throw new Error('UK/US controls missing');
+  if(!card.includes('/'))throw new Error('IPA phonetic transcription missing from the card');
 
   const playback=[];
   for(const locale of ['uk','us']){
@@ -96,7 +98,7 @@ try{
     result:'PASS',
     videoId:video.id,
     word,
-    wordCard:{hasChinese:card.includes('沉浸'),hasUK:true,hasUS:true},
+    wordCard:{hasPOS:card.includes('noun'),hasIPA:card.includes('/'),hasChinese:card.includes('沉浸'),hasUK:true,hasUS:true},
     playback,
     localAudioHttpResponses:audioResponses
   },null,2));
