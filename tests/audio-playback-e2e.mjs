@@ -48,6 +48,10 @@ try{
   // Blocking the iframe also prevents its playback timer from replacing the subtitle DOM mid-click.
   await page.route('https://www.youtube-nocookie.com/**',route=>route.abort());
   await page.route('https://www.youtube.com/**',route=>route.abort());
+  await page.route('https://api.freetranscriptapi.com/**',route=>route.abort());
+  await page.route('https://youtube-transcript.ai/**',route=>route.abort());
+  await page.route('https://translate.googleapis.com/**',route=>route.abort());
+  await page.route('https://clients5.google.com/**',route=>route.abort());
   page.on('response',r=>{
     if(new URL(r.url()).pathname.startsWith('/audio/')){
       audioResponses.push({url:r.url(),status:r.status()});
@@ -71,7 +75,6 @@ try{
   if(!card.includes('沉浸'))throw new Error('Traditional Chinese meaning missing from the card');
   if(!card.includes('UK')||!card.includes('US'))throw new Error('UK/US controls missing');
   if(!card.includes('/'))throw new Error('IPA phonetic transcription missing from the card');
-  await page.waitForTimeout(500);
 
   const playback=[];
   for(const locale of ['uk','us']){
