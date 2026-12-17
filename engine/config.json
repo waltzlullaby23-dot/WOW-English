@@ -1,14 +1,14 @@
 {
-  "queriesPerRun": 8,
+  "queriesPerRun": 12,
   "resultsPerQuery": 30,
-  "maxCandidates": 240,
-  "maxProcess": 30,
+  "maxCandidates": 360,
+  "maxProcess": 40,
   "minSegments": 8,
   "minCoverage": 0.9,
   "minCharsPerMinute": 42,
   "maxCharsPerMinute": 1800,
   "searchRetries": 3,
-  "queryCooldown": 0.03,
+  "queryCooldown": 0.04,
   "dailyTarget": 100,
   "workers": 12
 }
