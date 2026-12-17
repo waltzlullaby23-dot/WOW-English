@@ -968,12 +968,13 @@ def main():
                 'term':v.get('subcategory',''),
                 'title':v.get('title','')
             }))
-    # Keep each run bounded: repair only part of the legacy queue, then spend
-    # the remaining processing budget on genuinely new videos.
+    # Daily quota is reserved for NEW learning videos. Legacy seed repairs are
+    # deferred to a separate maintenance pass so broken seed records cannot
+    # consume half of every four-hour discovery tranche.
     run_budget=max(10,min(20,int(CONFIG.get('maxProcess',20))))
     CONFIG['workers']=max(1,min(12,int(CONFIG.get('workers',12))))
-    repair_budget=min(len(repair_candidates),min(10,run_budget//2))
-    repair_candidates=repair_candidates[:repair_budget]
+    repair_budget=0
+    repair_candidates=[]
 
     new=[];review=[]
     repaired=0
