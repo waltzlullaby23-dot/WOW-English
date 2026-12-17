@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "data/catalog.json"
+      - "data/dictionary-index.json"
       - "engine/build-word-audio.mjs"
   schedule:
     - cron: "10 2 * * *"
