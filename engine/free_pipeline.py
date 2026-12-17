@@ -414,7 +414,7 @@ def translate_with_argos(en_segments):
         out.extend(got)
     if len(out)!=len(lines) or not all(clean_text(x) for x in out):
         return None,'argos-incomplete'
-    return out,'argos-en-zh'
+    return out,'google-translator'
 
 
 def validate_transcript(segs: list[dict[str,Any]], duration: float):
@@ -722,15 +722,55 @@ print(json.dumps({'en':en,'zh':zh},ensure_ascii=False))
     except Exception:
         return [],[]
 def best_english_transcript(video_id: str, duration: float):
+    """Return verified English captions even when YouTube has no Chinese track.
+    Chinese translation is a later step; missing zh captions must not discard en subtitles.
+    """
+    tried=[]
+    # 1. YouTube player captions (manual/auto English plus optional translated track).
     try:
         en_rows, zh_rows = fetch_youtube_player_captions_bounded(video_id, timeout_s=15)
         if en_rows:
-            valid,coverage,_=validate_transcript(en_rows,duration)
-            if valid and zh_rows:
+            valid,coverage,reason=validate_transcript(en_rows,duration)
+            if valid:
                 return None,en_rows,coverage,'youtube-player-captions',zh_rows
-    except Exception:
-        pass
-    return None,None,0.0,'no-complete-youtube-captions',[]
+            tried.append('player:'+reason)
+        else:
+            tried.append('player:no-en-track')
+    except Exception as exc:
+        tried.append('player:'+type(exc).__name__)
+
+    # 2. YouTubeTranscriptApi: use the English track regardless of whether
+    # its translation_languages list contains Traditional Chinese.
+    try:
+        tr,rows=fetch_english_transcript(video_id)
+        if rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return tr,rows,coverage,'youtube-transcript-api',[]
+            tried.append('transcript-api:'+reason)
+    except Exception as exc:
+        tried.append('transcript-api:'+type(exc).__name__)
+
+    # 3. YouTube timedtext is a direct fallback for English captions.
+    try:
+        ok,rows,lang,kind=fetch_english_via_timedtext(video_id)
+        if ok and rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return None,rows,coverage,'youtube-timedtext-'+str(lang or 'en'),[]
+            tried.append('timedtext:'+reason)
+    except Exception as exc:
+        tried.append('timedtext:'+type(exc).__name__)
+
+    # 4. One yt-dlp caption-file fallback for public videos where the API track list failed.
+    try:
+        ok,rows=fetch_english_via_ytdlp(f'https://www.youtube.com/watch?v={video_id}')
+        if ok and rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return None,rows,coverage,'yt-dlp-subtitles',[]
+            tried.append('yt-dlp:'+reason)
+    except Exception as exc:
+        tried.append('yt-dlp:'+type(exc).__name__)
+
+    return None,None,0.0,'no-complete-english-transcript:'+','.join(tried[-4:]),[]
 def translate_public_google(text: str):
     import requests
     q=clean_text(text)
@@ -756,42 +796,75 @@ def process_video(video_id, meta, existing, idx=0):
     title=clean_text(info.get('title') or meta.get('title') or '')
     if not title:return None,{'id':video_id,'title':'','status':'review','reason':'missing-title'}
     duration=float(info.get('duration') or 0)
-    # Keep the daily discovery tranche bounded; long-form documentaries are
-    # handled by a separate slower ingestion path rather than blocking 25 slots.
-    if duration > 1200:
+    if duration > 1800:
         return None,{'id':video_id,'title':title,'status':'review','reason':'too-long-for-fast-daily-tranche'}
 
     raw_lang=str(info.get('language') or '').lower().replace('_','-')
-    if raw_lang and not raw_lang.startswith('en'):
+    if raw_lang and not raw_lang.startswith('en') and raw_lang not in {'unknown','und'}:
         return None,{'id':video_id,'title':title,'status':'review','reason':'non-english-metadata','spokenLanguage':raw_lang}
 
     tr,segs,coverage,transcript_source,youtube_zh_rows=best_english_transcript(video_id,duration)
     if not segs:
-        return None,{'id':video_id,'title':title,'status':'review','reason':'no-complete-english-transcript'}
+        return None,{'id':video_id,'title':title,'status':'review','reason':transcript_source}
 
-    ratio=language_ratios(' '.join(x['en'] for x in segs))
+    # Language gate: inspect the actual spoken-caption text, not only YouTube's
+    # title/description metadata. Mixed/non-English captions are not admitted.
+    spoken_text=' '.join(x['en'] for x in segs)
+    ratio=language_ratios(spoken_text)
     spoken,spoken_source,spoken_conf=infer_language(info,ratio)
     valid,coverage,reason=validate_transcript(segs,duration)
-    if not valid or spoken!='en' or ratio['nonEnglish']>0.18:
-        return None,{'id':video_id,'title':title,'status':'review','reason':reason,'englishScore':round(ratio['english'],3),'coverage':round(coverage,3),'spokenLanguage':spoken}
+    if not valid or spoken!='en' or ratio['nonEnglish']>0.18 or ratio['english']<0.88:
+        return None,{'id':video_id,'title':title,'status':'review','reason':reason if not valid else 'spoken-language-gate','englishScore':round(ratio['english'],3),'coverage':round(coverage,3),'spokenLanguage':spoken}
 
-    # Acceptance rule: use YouTube's own Chinese translation whenever it is
-    # available. Do not hide a missing YouTube translation behind a third-party
-    # translator; that was causing the pipeline to spend minutes on candidates
-    # that could never enter the library.
-    zh=None; zh_source='none'; youtube_reference=None
+    # Prefer YouTube's own Traditional-Chinese translation when it aligns with
+    # the English captions. If absent or incomplete, translate the verified
+    # English subtitle lines ourselves; lack of a YouTube zh track is NOT a
+    # reason to reject a valid English video.
+    zh=None;zh_source=''
     if youtube_zh_rows:
         try:
             candidate=align_translation_segments(segs,youtube_zh_rows)
             if candidate and len(candidate)==len(segs) and all(clean_text(x) for x in candidate):
-                youtube_reference=candidate
-                zh=candidate
-                zh_source='youtube-translation'
+                if sum(bool(re.search(r'[\u3400-\u9fff]',x)) for x in candidate)>=max(1,int(len(candidate)*0.85)):
+                    zh=candidate;zh_source='youtube-zh-caption'
         except Exception:
-            youtube_reference=None
+            zh=None
+
+    if zh is None and tr is not None:
+        try:
+            candidate,target=translate_from_youtube(tr,segs)
+            if candidate and len(candidate)==len(segs) and all(clean_text(x) for x in candidate):
+                if S2T: candidate=[S2T.convert(x) for x in candidate]
+                if sum(bool(re.search(r'[\u3400-\u9fff]',x)) for x in candidate)>=max(1,int(len(candidate)*0.85)):
+                    zh=candidate;zh_source='youtube-translate-'+str(target)
+        except Exception:
+            zh=None
+
     if zh is None:
-        return None,{'id':video_id,'title':title,'status':'review','reason':'youtube-zh-translation-unavailable','coverage':round(coverage,3)}
+        try:
+            candidate,source=translate_with_argos(segs)
+            if candidate and len(candidate)==len(segs):
+                if S2T:candidate=[S2T.convert(x) for x in candidate]
+                if all(clean_text(x) for x in candidate) and sum(bool(re.search(r'[\u3400-\u9fff]',x)) for x in candidate)>=max(1,int(len(candidate)*0.85)):
+                    zh=candidate;zh_source='google-translator'
+        except Exception:
+            zh=None
+
+    if zh is None:
+        try:
+            candidate=translate_lines_public_google([s['en'] for s in segs])
+            if S2T:candidate=[S2T.convert(x) for x in candidate]
+            if candidate and len(candidate)==len(segs) and all(clean_text(x) for x in candidate) and sum(bool(re.search(r'[\u3400-\u9fff]',x)) for x in candidate)>=max(1,int(len(candidate)*0.85)):
+                zh=candidate;zh_source='google-web-translate'
+        except Exception:
+            zh=None
+
+    if zh is None:
+        return None,{'id':video_id,'title':title,'status':'review','reason':'translation-unavailable','coverage':round(coverage,3),'segments':len(segs)}
+
     transcript=[{'start':s['start'],'end':s['end'],'en':s['en'],'zh':clean_text(z)} for s,z in zip(segs,zh)]
+    if len(transcript)!=len(segs) or not all(x['en'] and x['zh'] for x in transcript):
+        return None,{'id':video_id,'title':title,'status':'review','reason':'translation-alignment-failed','coverage':round(coverage,3)}
     category=meta['category']
     sub=classify(category,meta.get('query',''),title,' '.join(x['en'] for x in transcript),idx)
     level,score=cefr_estimate(' '.join(x['en'] for x in transcript))
@@ -808,14 +881,13 @@ def process_video(video_id, meta, existing, idx=0):
       'category':category['id'],'subcategory':sub,'cefr':level,'cefrScore':score,
       'englishScore':round(ratio['english'],3),'multilingualScore':round(ratio['nonEnglish'],3),
       'spokenLanguage':'en','spokenEvidence':{'method':spoken_source,'confidence':spoken_conf},
-      'captionLanguage':'en','captionQuality':'verified','subtitleCoverage':round(coverage,3),
+      'captionLanguage':'en','captionQuality':'verified','captionCoverage':round(coverage,3),
       'captionSource':transcript_source,'translation':'available',
       'translationSource':zh_source,'status':'accepted','sourceUrl':f'https://www.youtube.com/watch?v={video_id}',
       'captions':'available','discoveryQuery':meta.get('query',''),'tags':[],
       'fingerprint':fp,'titleFingerprint':tf,'transcript':transcript,
     }
     return rec,None
-
 def process_batch(items, existing, workers=6):
     # Transcript retrieval/translation are network-bound. Process candidates concurrently
     # so 25 videos/run can finish in minutes rather than serially timing out.
@@ -851,9 +923,9 @@ def main():
             }))
     # Keep each run bounded: repair only part of the legacy queue, then spend
     # the remaining processing budget on genuinely new videos.
-    run_budget=max(20,min(30,int(CONFIG.get('maxProcess',30))))
+    run_budget=max(20,min(50,int(CONFIG.get('maxProcess',40))))
     CONFIG['workers']=max(1,min(12,int(CONFIG.get('workers',12))))
-    repair_budget=0  # prioritize daily new-video target
+    repair_budget=min(len(repair_candidates),min(15,run_budget//3))
     repair_candidates=repair_candidates[:repair_budget]
 
     new=[];review=[]
@@ -862,7 +934,7 @@ def main():
     for idx,vid,meta,rec,err in process_batch(repair_candidates,existing,workers=int(CONFIG.get('workers',12))):
         processed+=1
         if rec:
-            existing[vid]=rec;new.append(rec);repaired+=1
+            existing[vid]=rec;repaired+=1
         elif err and err.get('reason')!='duplicate':
             review.append(err)
 
