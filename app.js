@@ -558,7 +558,7 @@ function playPronunciation(word,locale){
       return;
     }
     const src=urls[index++];
-    let settled=false;
+    let settled=false,started=false;
     const fail=(reason)=>{
       if(settled||requestId!==window.__sanmuAudioRequestId)return;
       settled=true;
@@ -568,7 +568,7 @@ function playPronunciation(word,locale){
     };
     audio.onplaying=()=>{
       if(requestId!==window.__sanmuAudioRequestId)return;
-      settled=true;finished=true;
+      settled=true;started=true;finished=true;
       record('playing',{url:src,readyState:audio.readyState,duration:Number.isFinite(audio.duration)?audio.duration:null});
     };
     audio.onended=()=>{if(requestId===window.__sanmuAudioRequestId)record('ended',{url:src});};
@@ -585,7 +585,7 @@ function playPronunciation(word,locale){
         playPromise.then(()=>{
           if(requestId!==window.__sanmuAudioRequestId)return;
           // The playing event is authoritative; promise resolution is recorded separately.
-          record(audio.paused?'queued':'play-promise-resolved',{url:src});
+          if(!started)record(audio.paused?'queued':'playing',{url:src,readyState:audio.readyState,duration:Number.isFinite(audio.duration)?audio.duration:null});
         }).catch(err=>fail(err?.name+': '+err?.message));
       }
     }catch(err){fail(err?.name+': '+err?.message);return;}
