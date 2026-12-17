@@ -51,6 +51,30 @@ jobs:
       - name: Install free pipeline
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
+      - name: Setup Node for YouTube challenge solving
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install YouTube PO token provider and EJS solver
+        run: |
+          python -m pip install --upgrade yt-dlp-ejs bgutil-ytdlp-pot-provider
+          git clone --depth 1 --branch 1.3.1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /tmp/bgutil-ytdlp-pot-provider
+          cd /tmp/bgutil-ytdlp-pot-provider/server
+          npm ci
+          npx tsc
+          nohup node build/main.js --port 4416 >/tmp/bgutil-pot-provider.log 2>&1 &
+          for i in $(seq 1 30); do
+            if (echo > /dev/tcp/127.0.0.1/4416) >/dev/null 2>&1; then
+              echo "BGUTIL_POT_PROVIDER=ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/bgutil-pot-provider.log
+          echo "BGUTIL_POT_PROVIDER=failed"
+          exit 1
+
       - name: API discovery smoke test
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
