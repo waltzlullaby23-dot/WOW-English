@@ -531,9 +531,12 @@ function playAudioCandidates(urls,index,word,locale){
 function getPronAudioElement(){
   let el=document.getElementById('sanmu-pron-audio');
   if(!el){
-    el=document.createElement('audio');el.id='sanmu-pron-audio';el.preload='auto';el.setAttribute('playsinline','');el.style.display='none';
-    document.body.appendChild(el);
+    el=document.createElement('audio');el.id='sanmu-pron-audio';
+    el.setAttribute('playsinline','');document.body.appendChild(el);
   }
+  el.preload='auto';el.autoplay=false;el.controls=false;el.volume=1;el.muted=false;
+  // Do not use display:none: keep a real media element mounted in the document.
+  el.style.cssText='position:fixed;width:1px;height:1px;left:-10000px;top:0;opacity:0;pointer-events:none';
   return el;
 }
 function playPronunciation(word,locale){
@@ -541,23 +544,59 @@ function playPronunciation(word,locale){
   const target=String(locale||'en-US').toLowerCase().startsWith('en-gb')?'en-GB':'en-US';
   const urls=audioCandidates(value,target);
   const audio=getPronAudioElement();
-  let started=false;
-  const tryNext=(idx)=>{
-    if(idx>=urls.length){
-      return speak(value,target);
-    }
-    const src=urls[idx];
-    audio.onplaying=()=>{started=true;window.__sanmuAudioLast={word:value,locale:target,status:'playing',source:'dom-audio',url:src};};
-    audio.onended=()=>{window.__sanmuAudioLast={word:value,locale:target,status:'ended',source:'dom-audio',url:src};};
-    audio.onerror=()=>{tryNext(idx+1)};
-    audio.src=src;audio.currentTime=0;audio.volume=1;audio.muted=false;
-    window.__sanmuAudioLast={word:value,locale:target,status:'attempting',source:'dom-audio',url:src};
-    try{const p=audio.play();if(p&&p.catch)p.catch(()=>tryNext(idx+1));}catch{tryNext(idx+1);}
+  const requestId=(window.__sanmuAudioRequestId||0)+1;window.__sanmuAudioRequestId=requestId;
+  let index=0,finished=false;
+  const record=(status,extra={})=>{
+    window.__sanmuAudioLast={word:value,locale:target,status,source:'local-mp3-first',...extra};
   };
-  try{audio.pause();audio.removeAttribute('src');audio.load();}catch{}
-  tryNext(0);
-  // User gesture is preserved because this function is invoked from pointerdown.
-  setTimeout(()=>{if(!started&&window.__sanmuAudioLast?.status!=='playing')speak(value,target);},700);
+  const tryNext=()=>{
+    if(requestId!==window.__sanmuAudioRequestId)return;
+    if(index>=urls.length){
+      record('mp3-failed',{error:'All MP3 sources failed'});
+      // Last fallback is started immediately after MP3 rejection.
+      speak(value,target);
+      return;
+    }
+    const src=urls[index++];
+    let settled=false;
+    const fail=(reason)=>{
+      if(settled||requestId!==window.__sanmuAudioRequestId)return;
+      settled=true;
+      try{audio.pause();}catch{}
+      record('source-failed',{url:src,error:String(reason||'audio error')});
+      tryNext();
+    };
+    audio.onplaying=()=>{
+      if(requestId!==window.__sanmuAudioRequestId)return;
+      settled=true;finished=true;
+      record('playing',{url:src,readyState:audio.readyState,duration:Number.isFinite(audio.duration)?audio.duration:null});
+    };
+    audio.onended=()=>{if(requestId===window.__sanmuAudioRequestId)record('ended',{url:src});};
+    audio.onerror=()=>fail(audio.error?('MediaError '+audio.error.code):'media error');
+    audio.onabort=()=>{if(!settled&&requestId===window.__sanmuAudioRequestId)fail('media aborted');};
+    audio.src=src;
+    audio.volume=1;audio.muted=false;
+    record('loading',{url:src});
+    try{audio.load();}catch(err){fail(err);return;}
+    // Call play immediately in the trusted button click handler; no await before it.
+    try{
+      const playPromise=audio.play();
+      if(playPromise&&typeof playPromise.then==='function'){
+        playPromise.then(()=>{
+          if(requestId!==window.__sanmuAudioRequestId)return;
+          // The playing event is authoritative; promise resolution is recorded separately.
+          record(audio.paused?'queued':'play-promise-resolved',{url:src});
+        }).catch(err=>fail(err?.name+': '+err?.message));
+      }
+    }catch(err){fail(err?.name+': '+err?.message);return;}
+    // If the first local file stalls, advance to the next source rather than hanging.
+    setTimeout(()=>{
+      if(!settled&&requestId===window.__sanmuAudioRequestId&&audio.paused)fail('playback did not start within 4 seconds');
+    },4000);
+  };
+  try{audio.pause();}catch{}
+  try{audio.removeAttribute('src');audio.load();}catch{}
+  tryNext();
   return true;
 }
 async function playAudioUrl(url,fallbackText,target){return playAudioCandidates([url].filter(Boolean),0,fallbackText,target);}
@@ -576,10 +615,10 @@ function wordModal(){
       <div class="vt-word">${esc(w.word||'')}</div>
       ${pos?`<div class="vt-pos">${esc(pos)}</div>`:''}
       <div class="vt-pronunciation">
-        <button type="button" class="vt-pron-btn" aria-label="英式發音" onpointerdown="event.stopPropagation();playPronunciation(${wordAttr},'en-GB')" onclick="event.preventDefault();event.stopPropagation()"><b>UK</b><span class="vt-speaker">🔊</span></button>
+        <button type="button" class="vt-pron-btn" aria-label="英式發音" onclick="event.preventDefault();event.stopPropagation();playPronunciation(${wordAttr},'en-GB')"><b>UK</b><span class="vt-speaker">🔊</span></button>
         ${uk?`<span class="vt-ipa">${esc(uk)}</span>`:''}
         <span class="vt-pron-dot">·</span>
-        <button type="button" class="vt-pron-btn" aria-label="美式發音" onpointerdown="event.stopPropagation();playPronunciation(${wordAttr},'en-US')" onclick="event.preventDefault();event.stopPropagation()"><b>US</b><span class="vt-speaker">🔊</span></button>
+        <button type="button" class="vt-pron-btn" aria-label="美式發音" onclick="event.preventDefault();event.stopPropagation();playPronunciation(${wordAttr},'en-US')"><b>US</b><span class="vt-speaker">🔊</span></button>
         ${us?`<span class="vt-ipa">${esc(us)}</span>`:''}
       </div>
       <div class="vt-divider"></div>
