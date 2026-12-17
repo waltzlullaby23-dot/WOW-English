@@ -661,9 +661,8 @@ print(json.dumps({'en':seg,'zh':zh},ensure_ascii=False))
         return en,zh
     except Exception:
         return [],[]
-def fetch_youtube_player_captions_bounded(video_id: str, timeout_s: int = 15):
-    # Run the YouTube player/track extraction in a child process so one
-    # problematic video can never stall the whole Actions job.
+def fetch_youtube_player_captions_bounded(video_id: str, timeout_s: int = 25):
+    """Try several YouTube player clients and keep English captions independent of zh captions."""
     code = r'''
 import json,sys,re,html,requests
 from yt_dlp import YoutubeDL
@@ -686,91 +685,107 @@ def parse_vtt(text):
         txt=clean(' '.join(x for x in ls if x!=cue and not x.isdigit()))
         if txt:out.append({'start':ts(a),'end':ts(z),'en':txt})
     return out
-opts={'quiet':True,'no_warnings':True,'skip_download':True,'noplaylist':True,'socket_timeout':8,'retries':1,'extractor_retries':1}
-with YoutubeDL(opts) as y:
-    info=y.extract_info('https://www.youtube.com/watch?v='+vid,download=False)
-tracks=info.get('subtitles') or {}; auto=info.get('automatic_captions') or {}
-pool=[]
-for source,src in [('auto',auto),('manual',tracks)]:
-    for lang,entries in src.items():
-        if not str(lang).lower().startswith('en'):continue
-        for e in entries or []:
-            if e.get('url'):pool.append((0 if source=='auto' else 1,0 if str(lang).lower() in ('en','en-us') else 1,0 if str(e.get('ext','')).lower()=='vtt' else 1,e.get('url')))
-pool.sort(key=lambda x:(x[0],x[1],x[2]))
-en=[];zh=[]
-for _,_,_,url in pool[:1]:
-    rr=requests.get(url,timeout=8,headers={'User-Agent':'Mozilla/5.0'})
-    if not rr.ok:continue
-    en=parse_vtt(rr.text)
-    if len(en)<8:continue
-    sep='&' if '?' in url else '?'
-    for target in ('zh-TW','zh-Hant','zh-Hans','zh'):
+clients=[['web_embedded','web'],['ios'],['android'],['mweb']]
+en=[];zh=[];chosen=''
+for client in clients:
+    opts={'quiet':True,'no_warnings':True,'skip_download':True,'noplaylist':True,
+          'socket_timeout':7,'retries':1,'extractor_retries':1,
+          'extractor_args':{'youtube':{'player_client':client}}}
+    try:
+        with YoutubeDL(opts) as y: info=y.extract_info('https://www.youtube.com/watch?v='+vid,download=False)
+    except Exception:continue
+    tracks=info.get('subtitles') or {}; auto=info.get('automatic_captions') or {}
+    pool=[]
+    for source,src in [('auto',auto),('manual',tracks)]:
+        for lang,entries in src.items():
+            if not str(lang).lower().startswith('en'):continue
+            for item in entries or []:
+                if item.get('url'):
+                    pool.append((0 if source=='auto' else 1,0 if str(lang).lower() in ('en','en-us') else 1,0 if str(item.get('ext','')).lower()=='vtt' else 1,item.get('url')))
+    pool.sort(key=lambda x:(x[0],x[1],x[2]))
+    for _,_,_,url in pool[:2]:
         try:
-            zz=requests.get(url+sep+'tlang='+target,timeout=8,headers={'User-Agent':'Mozilla/5.0'})
-            if zz.ok:
-                z=parse_vtt(zz.text)
-                if len(z)>=max(8,int(len(en)*.6)): zh=z; break
-        except Exception: pass
-    if en:break
-print(json.dumps({'en':en,'zh':zh},ensure_ascii=False))
+            rr=requests.get(url,timeout=7,headers={'User-Agent':'Mozilla/5.0'})
+            if not rr.ok:continue
+            candidate=parse_vtt(rr.text)
+            if len(candidate)<8 or len(' '.join(x['en'] for x in candidate))<180:continue
+            en=candidate;chosen=','.join(client);break
+        except Exception:continue
+    if en:
+        # Request YouTube's own Traditional Chinese translated track when possible.
+        # Failure here does not discard the English captions.
+        if pool:
+            sep='&' if '?' in pool[0][3] else '?'
+            for target in ('zh-TW','zh-Hant','zh-Hans','zh'):
+                try:
+                    zz=requests.get(pool[0][3]+sep+'tlang='+target,timeout=7,headers={'User-Agent':'Mozilla/5.0'})
+                    if zz.ok:
+                        z=parse_vtt(zz.text)
+                        if len(z)>=max(8,int(len(en)*.6)):zh=z;break
+                except Exception:pass
+        break
+print(json.dumps({'en':en,'zh':zh,'client':chosen},ensure_ascii=False))
 '''
     try:
         p=subprocess.run([sys.executable,'-c',code,video_id],cwd=ROOT,text=True,capture_output=True,timeout=timeout_s,check=False)
-        if p.returncode!=0 or not p.stdout.strip(): return [],[]
+        if p.returncode!=0 or not p.stdout.strip():return [],[]
         data=json.loads(p.stdout.strip().splitlines()[-1])
-        return normalize_segments(data.get('en') or []), normalize_segments(data.get('zh') or [])
+        return normalize_segments(data.get('en') or []),normalize_segments(data.get('zh') or [])
     except Exception:
         return [],[]
 def best_english_transcript(video_id: str, duration: float):
-    """Return verified English captions even when YouTube has no Chinese track.
-    Chinese translation is a later step; missing zh captions must not discard en subtitles.
-    """
     tried=[]
-    # 1. YouTube player captions (manual/auto English plus optional translated track).
+    # 1. YouTube player caption tracks, across several player clients.
     try:
-        en_rows, zh_rows = fetch_youtube_player_captions_bounded(video_id, timeout_s=15)
+        en_rows,zh_rows=fetch_youtube_player_captions_bounded(video_id,timeout_s=25)
         if en_rows:
             valid,coverage,reason=validate_transcript(en_rows,duration)
-            if valid:
-                return None,en_rows,coverage,'youtube-player-captions',zh_rows
+            if valid:return None,en_rows,coverage,'youtube-player-captions',zh_rows
             tried.append('player:'+reason)
-        else:
-            tried.append('player:no-en-track')
-    except Exception as exc:
-        tried.append('player:'+type(exc).__name__)
+        else:tried.append('player:no-en-track')
+    except Exception as exc:tried.append('player:'+type(exc).__name__)
 
-    # 2. YouTubeTranscriptApi: use the English track regardless of whether
-    # its translation_languages list contains Traditional Chinese.
+    # 2. youtube-transcript-api often has tracks even when player metadata does not.
     try:
         tr,rows=fetch_english_transcript(video_id)
         if rows:
             valid,coverage,reason=validate_transcript(rows,duration)
             if valid:return tr,rows,coverage,'youtube-transcript-api',[]
             tried.append('transcript-api:'+reason)
-    except Exception as exc:
-        tried.append('transcript-api:'+type(exc).__name__)
+        else:tried.append('transcript-api:no-track')
+    except Exception as exc:tried.append('transcript-api:'+type(exc).__name__)
 
-    # 3. YouTube timedtext is a direct fallback for English captions.
+    # 3. Direct timedtext endpoints.
     try:
         ok,rows,lang,kind=fetch_english_via_timedtext(video_id)
         if ok and rows:
             valid,coverage,reason=validate_transcript(rows,duration)
             if valid:return None,rows,coverage,'youtube-timedtext-'+str(lang or 'en'),[]
             tried.append('timedtext:'+reason)
-    except Exception as exc:
-        tried.append('timedtext:'+type(exc).__name__)
+        else:tried.append('timedtext:no-track')
+    except Exception as exc:tried.append('timedtext:'+type(exc).__name__)
 
-    # 4. One yt-dlp caption-file fallback for public videos where the API track list failed.
+    # 4. yt-dlp subtitle files.
     try:
         ok,rows=fetch_english_via_ytdlp(f'https://www.youtube.com/watch?v={video_id}')
         if ok and rows:
             valid,coverage,reason=validate_transcript(rows,duration)
             if valid:return None,rows,coverage,'yt-dlp-subtitles',[]
             tried.append('yt-dlp:'+reason)
-    except Exception as exc:
-        tried.append('yt-dlp:'+type(exc).__name__)
+        else:tried.append('yt-dlp:no-track')
+    except Exception as exc:tried.append('yt-dlp:'+type(exc).__name__)
 
-    return None,None,0.0,'no-complete-english-transcript:'+','.join(tried[-4:]),[]
+    # 5. Public transcript mirrors as a final fallback.
+    try:
+        rows=fetch_english_via_public_transcript(video_id)
+        if rows:
+            valid,coverage,reason=validate_transcript(rows,duration)
+            if valid:return None,rows,coverage,'public-transcript-mirror',[]
+            tried.append('public-mirror:'+reason)
+        else:tried.append('public-mirror:no-track')
+    except Exception as exc:tried.append('public-mirror:'+type(exc).__name__)
+
+    return None,None,0.0,'no-complete-english-transcript:'+','.join(tried),[]
 def translate_public_google(text: str):
     import requests
     q=clean_text(text)
