@@ -90,7 +90,12 @@ jobs:
           # which hid the real subtitle-repair failure.
           if len(accepted) == 0:
               raise SystemExit("Release blocked: zero videos passed the complete-caption acceptance gate.")
-          print("DAILY_TARGET_NOTE=target tracked in data/discovery-health.json; scheduled tranches target 100/day.")
+          health=json.loads(Path("data/discovery-health.json").read_text(encoding="utf-8")) if Path("data/discovery-health.json").exists() else {}
+          print("DAILY_ACCEPTED=",health.get("dailyAccepted",0))
+          print("DAILY_TARGET=",health.get("dailyTarget",100))
+          print("REMAINING_DAILY_TARGET=",health.get("remainingDailyTarget",100))
+          print("LAST_NEW_ACCEPTED=",health.get("lastNewAccepted",0))
+          print("LAST_REPAIRED=",health.get("lastRepaired",0))
           if len(translated) < len(accepted):
               raise SystemExit("Release blocked: accepted videos must have complete sentence-level Chinese translation.")
           PY
