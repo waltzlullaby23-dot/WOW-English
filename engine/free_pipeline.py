@@ -796,6 +796,10 @@ def process_video(video_id, meta, existing, idx=0):
     title=clean_text(info.get('title') or meta.get('title') or '')
     if not title:return None,{'id':video_id,'title':'','status':'review','reason':'missing-title'}
     duration=float(info.get('duration') or 0)
+    if info.get('is_live') or info.get('live_status') in {'is_live','is_upcoming'}:
+        return None,{'id':video_id,'title':title,'status':'review','reason':'live-or-upcoming'}
+    if duration <= 0:
+        return None,{'id':video_id,'title':title,'status':'review','reason':'duration-unavailable'}
     if duration > 1800:
         return None,{'id':video_id,'title':title,'status':'review','reason':'too-long-for-fast-daily-tranche'}
 
@@ -979,7 +983,17 @@ def main():
     health['lastRun']=now_iso();health['lastNewAccepted']=len(new);health['lastRepaired']=repaired
     dump_json(HEALTH,health)
     dump_json(REVIEW,{'generatedAt':now_iso(),'videos':review,'count':len(review)})
-    print(json.dumps({'accepted':len(accepted),'newAccepted':len(new),'repaired':repaired,'review':len(review),'candidates':len(cand),'queries':len(jobs)},ensure_ascii=False))
+    reason_counts={}
+    for item in review:
+        reason=str(item.get('reason') or 'unknown')
+        reason_counts[reason]=reason_counts.get(reason,0)+1
+    print(json.dumps({
+        'accepted':len(accepted),'newAccepted':len(new),'repaired':repaired,
+        'review':len(review),'reviewReasons':reason_counts,
+        'candidates':len(cand),'queries':len(jobs),
+        'dailyAccepted':health.get('dailyAccepted',0),
+        'remainingDailyTarget':health.get('remainingDailyTarget',100)
+    },ensure_ascii=False))
 
 if __name__=='__main__':
     main()
